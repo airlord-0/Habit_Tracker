@@ -1,0 +1,15 @@
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+.editorial-shadow {
+    box-shadow: 0 20px 40px -10px rgba(24, 29, 23, 0.06);
+}
+
+.glass-modal {
+    background-color: rgba(247, 251, 240, 0.7);
+    backdrop-filter: blur(20px);
+}
+
+.ambient-shadow {
+    box-shadow: 0 0 40px rgba(24, 29, 23, 0.06);
+}

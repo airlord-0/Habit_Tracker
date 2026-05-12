@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>The Growth Editorial | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,700;0,800;1,800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="design.css" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e0e4da",
+                        "on-primary-fixed-variant": "#005312",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed": "#241a00",
+                        "on-surface": "#181d17",
+                        "primary-fixed": "#a3f69c",
+                        "surface-bright": "#f7fbf0",
+                        "on-primary-container": "#cbffc2",
+                        "surface-dim": "#d7dbd2",
+                        "surface": "#f7fbf0",
+                        "on-primary-fixed": "#002204",
+                        "on-background": "#181d17",
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#40493d",
+                        "secondary": "#00629d",
+                        "on-secondary-fixed-variant": "#004a78",
+                        "surface-container-high": "#e5eadf",
+                        "surface-container-low": "#f1f5eb",
+                        "surface-container": "#ebefe5",
+                        "secondary-fixed": "#cfe5ff",
+                        "inverse-primary": "#88d982",
+                        "on-secondary-container": "#004069",
+                        "on-secondary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed": "#001d34",
+                        "error": "#ba1a1a",
+                        "background": "#f7fbf0",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#f3c01a",
+                        "surface-variant": "#e0e4da",
+                        "primary": "#0d631b",
+                        "inverse-on-surface": "#eef2e8",
+                        "secondary-fixed-dim": "#99cbff",
+                        "primary-container": "#2e7d32",
+                        "outline": "#707a6c",
+                        "inverse-surface": "#2d322b",
+                        "secondary-container": "#4fafff",
+                        "primary-fixed-dim": "#88d982",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "tertiary": "#6a5200",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#1b6d24",
+                        "tertiary-container": "#886900",
+                        "tertiary-fixed": "#ffdf93",
+                        "outline-variant": "#bfcaba",
+                        "on-tertiary-container": "#ffefcf"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:flex h-screen w-64 left-0 fixed border-r-0 bg-[#f7fbf0] dark:bg-stone-950 flex-col py-10 px-6 gap-8 z-50">
+        <div class="flex flex-col gap-1 mb-4">
+            <h1 class="font-headline font-bold text-lg text-primary">The Growth Editorial</h1>
+            <p class="text-xs font-semibold tracking-wide text-stone-400">Your Daily Evolution</p>
+        </div>
+        <nav class="flex flex-col gap-4">
+            <a id="nav-journal" class="flex items-center gap-3 text-green-900 dark:text-green-100 font-extrabold scale-105 active:translate-x-1 transition-transform font-headline text-sm tracking-wide" href="#" onclick="switchTab('journal')">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+                Journal
+            </a>
+            <a id="nav-habits" class="flex items-center gap-3 text-stone-400 dark:text-stone-500 font-medium hover:text-green-600 dark:hover:text-green-300 transition-all active:translate-x-1 font-headline text-sm tracking-wide" href="#" onclick="switchTab('habits')">
+                <span class="material-symbols-outlined">check_circle</span>
+                Habits
+            </a>
+            <a class="flex items-center gap-3 text-stone-400 dark:text-stone-500 font-medium hover:text-green-600 dark:hover:text-green-300 transition-all active:translate-x-1 font-headline text-sm tracking-wide" href="#" onclick="exportData()">
+                <span class="material-symbols-outlined">download</span>
+                Export Chart
+            </a>
+            <a class="flex items-center gap-3 text-stone-400 dark:text-stone-500 font-medium hover:text-green-600 dark:hover:text-green-300 transition-all active:translate-x-1 font-headline text-sm tracking-wide" href="#" onclick="resetData()">
+                <span class="material-symbols-outlined">restart_alt</span>
+                Reset All
+            </a>
+        </nav>
+        <div class="mt-auto">
+            <button id="btn-new-habit" class="w-full py-4 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-sm tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
+                New Habit
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="md:ml-64 min-h-screen">
+        <!-- Top App Bar -->
+        <header class="w-full top-0 sticky z-40 bg-[#f7fbf0] dark:bg-stone-950">
+            <div class="flex justify-between items-center px-8 py-6 w-full max-w-screen-2xl mx-auto">
+                <div class="text-2xl font-black text-green-900 dark:text-green-100 italic font-headline tracking-tight">
+                    Growth Editorial
+                </div>
+                <!-- Interactive date handling added to Top Bar -->
+                <div class="flex items-center gap-6">
+                    <button id="prev-date" class="text-stone-500 hover:bg-green-50 p-2 rounded-full transition-colors active:scale-95">
+                        <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <span id="current-date-display" class="font-bold text-lg font-headline">Today</span>
+                    <button id="next-date" class="text-stone-500 hover:bg-green-50 p-2 rounded-full transition-colors active:scale-95" disabled>
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                    <button class="text-stone-500 hover:bg-green-50 p-2 rounded-full transition-colors active:scale-95 ml-4">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="px-8 pb-24 max-w-screen-2xl mx-auto">
+            <!-- Journal Section -->
+            <div id="journal-section">
+                <!-- Hero Section: Growth Line Graph -->
+                <section class="mt-8 mb-12 relative">
+                    <div class="absolute -top-12 left-0 z-10">
+                        <h2 class="font-headline text-display-lg text-[4rem] font-extrabold leading-none tracking-tighter text-on-surface opacity-10 select-none">
+                            EVOLUTION
+                        </h2>
+                    </div>
+                    <div class="bg-surface-container-low rounded-[2rem] p-10 editorial-shadow relative overflow-hidden">
+                        <div class="flex justify-between items-end mb-12">
+                            <div>
+                                <p class="text-on-tertiary-fixed-variant font-headline font-bold text-sm uppercase tracking-[0.2em] mb-2">Monthly Momentum</p>
+                                <h3 class="font-headline text-4xl font-extrabold text-primary">Your Growth Path</h3>
+                            </div>
+                            <div class="text-right">
+                                <span id="momentum-stat" class="text-4xl font-headline font-extrabold text-secondary">+0.0%</span>
+                                <p class="text-xs font-semibold text-stone-500 uppercase tracking-widest mt-1">vs Last Month</p>
+                            </div>
+                        </div>
+                        <div class="w-full h-[300px] relative pb-8">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Journal Entry -->
+                <section class="bg-surface-container-low rounded-[2rem] p-8 editorial-shadow">
+                    <h2 class="font-headline text-3xl font-extrabold tracking-tight mb-6">Daily Entry</h2>
+                    <textarea id="journal-entry" class="w-full bg-surface-container-highest text-on-surface p-6 rounded-xl border-none focus:ring-0 focus:outline-none focus:bg-primary-fixed/30 transition-colors text-sm min-h-[160px] resize-y" placeholder="What are you reflecting on today?"></textarea>
+                    <div class="flex justify-end mt-4">
+                        <button onclick="saveJournalEntry()" class="px-8 py-3 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-sm tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
+                            Save Entry
+                        </button>
+                    </div>
+                    <div id="journal-entries" class="mt-8 space-y-4"></div>
+                </section>
+            </div>
+
+            <!-- Habits Section -->
+            <div id="habits-section" class="hidden">
+                <section class="mt-8 space-y-12 bg-surface-container-low rounded-[2rem] p-8 -mx-4 md:mx-0">
+                    <div class="flex items-center justify-between pl-6 pr-4">
+                        <h2 class="font-headline text-3xl font-extrabold tracking-tight">Today's Rituals</h2>
+                        <div class="flex gap-2">
+                            <span id="active-habits-count" class="bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full text-xs font-bold font-headline select-none">0 Habits Active</span>
+                        </div>
+                    </div>
+                    <div id="habits-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+                </section>
+
+                <section class="mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="relative">
+                        <img alt="close-up of vibrant green plant leaves with natural sunlight and deep shadows" class="rounded-[2rem] w-full h-[400px] object-cover editorial-shadow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnrBG3ni-w9BFfejhdP1Z84tnXieaj6Rm6vzIv1RVNdwdFNnocWU4GtVPIbPry-wTv3SkRem9i0ml9EmdlHgDh1GSyGkXz8je1OF3DFJeG1DRhNNEWuRoZKV_IJ924ketjgZuMFBuguHDPnn31VNLNeAhTOm-SQ-qdwKlHs9Gw-iXvXDgKYCxs51-fx9UFtVebySrptU--BYC-XqHDHt3uWOspodIIWDwJHB_UXVIbKM40lx8ZWwmI9_UG5OwD9kfCWWkFtqAtTENJ"/>
+                        <div class="absolute inset-0 bg-primary/10 rounded-[2rem]"></div>
+                    </div>
+                    <div class="space-y-8 pl-8">
+                        <span class="material-symbols-outlined text-6xl text-primary-fixed-dim">format_quote</span>
+                        <blockquote class="font-headline text-4xl font-extrabold leading-tight text-on-surface">
+                            "Your evolution is not a sprint, but a daily composition of intentional choices."
+                        </blockquote>
+                        <p class="text-stone-400 font-bold uppercase tracking-widest text-sm">— Editorial Vision Vol. 04</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-surface/70 backdrop-blur-xl px-6 py-4 flex justify-between items-center z-50 border-t-0 bg-surface-container-low shadow-[0_-10px_40px_-5px_rgba(24,29,23,0.06)]">
+        <a id="mnav-journal" class="flex flex-col items-center gap-1 text-primary" href="#" onclick="switchTab('journal')">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Journal</span>
+        </a>
+        <a id="mnav-habits" class="flex flex-col items-center gap-1 text-stone-400" href="#" onclick="switchTab('habits')">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Habits</span>
+        </a>
+        <div class="relative -top-8">
+            <button id="btn-new-habit-mobile" class="bg-gradient-to-r from-primary to-primary-container text-on-primary p-4 rounded-full shadow-lg active:scale-95 transition-transform">
+                <span class="material-symbols-outlined">add</span>
+            </button>
+        </div>
+        <a class="flex flex-col items-center gap-1 text-stone-400" href="#" onclick="exportData()">
+            <span class="material-symbols-outlined">download</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Chart</span>
+        </a>
+        <a class="flex flex-col items-center gap-1 text-stone-400" href="#" onclick="resetData()">
+            <span class="material-symbols-outlined">restart_alt</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Reset</span>
+        </a>
+    </nav>
+
+    <!-- Glassmorphism Modal for New Habit -->
+    <div id="new-habit-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center glass-modal p-6 transition-opacity duration-300 opacity-0 pointer-events-none">
+        <!-- Floating Surface for Modal Content -->
+        <div class="bg-surface-container-lowest rounded-[2rem] p-10 w-full max-w-md ambient-shadow transform scale-95 transition-transform duration-300 border-none">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="font-headline text-3xl font-extrabold text-on-surface">New Ritual</h3>
+                <button id="close-modal" class="text-stone-400 hover:text-stone-600 transition-colors p-2 -mr-2">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <form id="new-habit-form" class="space-y-8">
+                <div>
+                    <!-- Floating label style -->
+                    <label class="block text-on-tertiary-fixed-variant text-sm font-bold tracking-wide mb-2 uppercase" for="habit-name">Ritual Name</label>
+                    <input type="text" id="habit-name" required class="w-full bg-surface-variant text-on-surface px-4 py-3 rounded-xl border-none focus:ring-0 focus:outline-none focus:bg-primary-fixed/30 transition-colors font-headline text-lg" placeholder="ex. Deep Reading">
+                </div>
+
+                <div>
+                    <label class="block text-on-tertiary-fixed-variant text-sm font-bold tracking-wide mb-2 uppercase" for="habit-desc">Intention</label>
+                    <input type="text" id="habit-desc" class="w-full bg-surface-variant text-on-surface px-4 py-3 rounded-xl border-none focus:ring-0 focus:outline-none focus:bg-primary-fixed/30 transition-colors italic text-sm" placeholder="ex. 30 mins focused time">
+                </div>
+
+                <div>
+                    <label class="block text-on-tertiary-fixed-variant text-sm font-bold tracking-wide mb-4 uppercase">Iconography</label>
+                    <div class="flex gap-4" id="icon-selector">
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors" data-icon="auto_stories">
+                            <span class="material-symbols-outlined">auto_stories</span>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors" data-icon="fitness_center">
+                            <span class="material-symbols-outlined">fitness_center</span>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors" data-icon="terminal">
+                            <span class="material-symbols-outlined">terminal</span>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors" data-icon="self_improvement">
+                            <span class="material-symbols-outlined">self_improvement</span>
+                        </button>
+                        <button type="button" class="icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors" data-icon="water_drop">
+                            <span class="material-symbols-outlined">water_drop</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="habit-icon" value="auto_stories">
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full py-4 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-lg tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
+                        Plant Ritual
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="logic.js"></script>
+</body>
+</html>

@@ -1,5 +1,32 @@
 // State Setup
 const STORAGE_KEY = 'growth_editorial_data';
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD = 'AIR@420';
+const SESSION_KEY = 'growth_session';
+
+function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('login-error');
+
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        localStorage.setItem(SESSION_KEY, '1');
+        document.getElementById('login-overlay').classList.add('hidden');
+        errorEl.classList.add('hidden');
+        return false;
+    }
+
+    errorEl.textContent = 'Invalid credentials.';
+    errorEl.classList.remove('hidden');
+    return false;
+}
+
+function checkSession() {
+    if (localStorage.getItem(SESSION_KEY) === '1') {
+        document.getElementById('login-overlay').classList.add('hidden');
+    }
+}
 
 // Default data for fresh start, simulating the design's mockup
 const defaultData = [
@@ -306,14 +333,20 @@ function saveJournal() {
 
 function renderJournal(dateStr) {
     const container = document.getElementById('journal-entries');
-    const entries = journalData[dateStr];
-    if (!entries || entries.length === 0) {
-        container.innerHTML = '<p class="text-stone-400 text-sm italic">No entries for this day.</p>';
+    const allEntries = [];
+    Object.keys(journalData).forEach(date => {
+        journalData[date].forEach(e => {
+            allEntries.push({ date, ...e });
+        });
+    });
+    if (allEntries.length === 0) {
+        container.innerHTML = '<p class="text-stone-400 text-sm italic">No entries yet. Start writing above!</p>';
         return;
     }
-    container.innerHTML = entries.slice().reverse().map(e => `
+    allEntries.sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+    container.innerHTML = allEntries.map(e => `
         <div class="bg-surface-container-highest rounded-xl p-5">
-            <p class="text-xs text-stone-400 font-bold uppercase tracking-wider">${new Date(e.savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
+            <p class="text-xs text-stone-400 font-bold uppercase tracking-wider">${new Date(e.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${new Date(e.savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
             <p class="text-sm text-on-surface mt-2 whitespace-pre-wrap">${e.text}</p>
         </div>
     `).join('');
@@ -457,9 +490,11 @@ window.resetData = function() {
     if(confirm("Are you sure you want to reset all data? This cannot be undone.")) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(JOURNAL_KEY);
+        localStorage.removeItem(SESSION_KEY);
         loadData();
         loadJournal();
         updateUI();
+        document.getElementById('login-overlay').classList.remove('hidden');
     }
 }
 
@@ -472,6 +507,7 @@ prevDateBtn.addEventListener('click', () => setDate(-1));
 nextDateBtn.addEventListener('click', () => setDate(1));
 
 // Initialize
+checkSession();
 loadData();
 loadJournal();
 updateUI();

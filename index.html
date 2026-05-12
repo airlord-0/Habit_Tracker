@@ -77,6 +77,30 @@
 </head>
 <body class="bg-surface font-body text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen">
     
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="fixed inset-0 z-[200] flex items-center justify-center bg-surface p-6">
+        <div class="bg-surface-container-lowest rounded-[2rem] p-12 w-full max-w-md ambient-shadow">
+            <div class="text-center mb-10">
+                <h1 class="font-headline font-bold text-2xl text-primary">The Growth Editorial</h1>
+                <p class="text-xs font-semibold tracking-wide text-stone-400 mt-2">Admin Access</p>
+            </div>
+            <form id="login-form" class="space-y-6" onsubmit="return handleLogin(event)">
+                <div>
+                    <label class="block text-on-tertiary-fixed-variant text-sm font-bold tracking-wide mb-2 uppercase" for="login-username">Username</label>
+                    <input type="text" id="login-username" required class="w-full bg-surface-variant text-on-surface px-4 py-3 rounded-xl border-none focus:ring-0 focus:outline-none focus:bg-primary-fixed/30 transition-colors font-headline text-lg" placeholder="admin">
+                </div>
+                <div>
+                    <label class="block text-on-tertiary-fixed-variant text-sm font-bold tracking-wide mb-2 uppercase" for="login-password">Password</label>
+                    <input type="password" id="login-password" required class="w-full bg-surface-variant text-on-surface px-4 py-3 rounded-xl border-none focus:ring-0 focus:outline-none focus:bg-primary-fixed/30 transition-colors font-headline text-lg" placeholder="Enter password">
+                </div>
+                <p id="login-error" class="text-error text-sm font-bold hidden"></p>
+                <button type="submit" class="w-full py-4 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-lg tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Sidebar Navigation -->
     <aside class="hidden md:flex h-screen w-64 left-0 fixed border-r-0 bg-[#f7fbf0] dark:bg-stone-950 flex-col py-10 px-6 gap-8 z-50">
         <div class="flex flex-col gap-1 mb-4">
@@ -101,11 +125,6 @@
                 Reset All
             </a>
         </nav>
-        <div class="mt-auto">
-            <button id="btn-new-habit" class="w-full py-4 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-sm tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
-                New Habit
-            </button>
-        </div>
     </aside>
 
     <!-- Main Content Area -->
@@ -177,7 +196,10 @@
                 <section class="mt-8 space-y-12 bg-surface-container-low rounded-[2rem] p-8 -mx-4 md:mx-0">
                     <div class="flex items-center justify-between pl-6 pr-4">
                         <h2 class="font-headline text-3xl font-extrabold tracking-tight">Today's Rituals</h2>
-                        <div class="flex gap-2">
+                        <div class="flex gap-3 items-center">
+                            <button id="btn-new-habit" class="px-5 py-2 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-xs tracking-tight active:scale-95 transition-transform" style="background-image: linear-gradient(to right, #0d631b, #2e7d32);">
+                                + New Habit
+                            </button>
                             <span id="active-habits-count" class="bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full text-xs font-bold font-headline select-none">0 Habits Active</span>
                         </div>
                     </div>

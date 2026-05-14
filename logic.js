@@ -173,12 +173,12 @@ function renderHabits(dateStr) {
         const score = habit.history[dateStr] || 0;
         
         const card = document.createElement('div');
-        card.className = "bg-surface-container-lowest p-8 rounded-[1.5rem] editorial-shadow flex flex-col justify-between min-h-[220px] transition-all hover:-translate-y-1 group border-none relative";
+        card.className = "glass-habit p-8 rounded-[1.5rem] flex flex-col justify-between min-h-[220px] transition-all group relative";
         
         let starsHTML = '';
         for (let i = 1; i <= 5; i++) {
             let active = i <= score;
-            let bgColorClass = active ? 'bg-[#ffdf93] text-on-tertiary-fixed' : 'bg-surface-container-highest text-stone-400';
+            let bgColorClass = active ? 'bg-[#ffdf93] text-on-tertiary-fixed' : 'glass text-stone-400';
             let iconVariation = active ? `style="font-variation-settings: 'FILL' 1;"` : '';
             
             // Interaction guidelines: tactile feedback scale
@@ -191,10 +191,10 @@ function renderHabits(dateStr) {
         
         card.innerHTML = `
             <div>
-                <button onclick="editHabit('${habit.id}')" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-highest text-stone-400 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary/20 hover:text-primary active:scale-90">
+                <button onclick="editHabit('${habit.id}')" class="absolute top-2 right-2 w-8 h-8 rounded-full glass-entry text-stone-400 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary/20 hover:text-primary active:scale-90">
                     <span class="material-symbols-outlined text-lg">edit</span>
                 </button>
-                <div class="w-12 h-12 bg-surface-container-low rounded-xl flex items-center justify-center text-primary mb-6 transition-colors group-hover:bg-primary/20">
+                    <div class="w-12 h-12 glass rounded-xl flex items-center justify-center text-primary mb-6 transition-colors group-hover:bg-primary/20">
                     <span class="material-symbols-outlined text-3xl">${habit.icon}</span>
                 </div>
                 <h4 class="font-headline text-xl font-bold mb-1 text-on-surface">${habit.name}</h4>
@@ -348,7 +348,7 @@ function renderJournal(dateStr) {
     }
     allEntries.sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
     container.innerHTML = allEntries.map(e => `
-        <div class="bg-surface-container-highest rounded-xl p-5">
+        <div class="glass-entry rounded-xl p-5">
             <p class="text-xs text-stone-400 font-bold uppercase tracking-wider">${new Date(e.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${new Date(e.savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
             <p class="text-sm text-on-surface mt-2 whitespace-pre-wrap">${e.text}</p>
         </div>
@@ -419,9 +419,9 @@ window.editHabit = function(habitId) {
     document.getElementById('habit-desc').value = habit.description;
     
     iconSelectorBtns.forEach(btn => {
-        btn.className = "icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors";
+        btn.className = "icon-btn w-12 h-12 rounded-xl glass text-stone-500 flex items-center justify-center transition-colors";
         if (btn.dataset.icon === habit.icon) {
-            btn.className = "icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors";
+            btn.className = "icon-btn w-12 h-12 rounded-xl glass-strong text-on-secondary-container flex items-center justify-center transition-colors";
             iconInput.value = habit.icon;
         }
     });
@@ -455,9 +455,9 @@ function closeModalAction() {
         formNewHabit.reset();
         // Reset icon selection
         iconSelectorBtns.forEach(btn => {
-            btn.className = "icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors";
+            btn.className = "icon-btn w-12 h-12 rounded-xl glass text-stone-500 flex items-center justify-center transition-colors";
         });
-        iconSelectorBtns[0].className = "icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors";
+        iconSelectorBtns[0].className = "icon-btn w-12 h-12 rounded-xl glass-strong text-on-secondary-container flex items-center justify-center transition-colors";
         iconInput.value = iconSelectorBtns[0].dataset.icon;
         // Reset editing state
         editingHabitId = null;
@@ -476,10 +476,10 @@ iconSelectorBtns.forEach(btn => {
     btn.addEventListener('click', () => {
         // Deselect all
         iconSelectorBtns.forEach(b => {
-             b.className = "icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors";
+             b.className = "icon-btn w-12 h-12 rounded-xl glass text-stone-500 flex items-center justify-center transition-colors";
         });
         // Select this
-        btn.className = "icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors";
+        btn.className = "icon-btn w-12 h-12 rounded-xl glass-strong text-on-secondary-container flex items-center justify-center transition-colors";
         iconInput.value = btn.dataset.icon;
     });
 });

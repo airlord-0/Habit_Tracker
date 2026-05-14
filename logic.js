@@ -173,7 +173,7 @@ function renderHabits(dateStr) {
         const score = habit.history[dateStr] || 0;
         
         const card = document.createElement('div');
-        card.className = "bg-surface-container-lowest p-8 rounded-[1.5rem] editorial-shadow flex flex-col justify-between min-h-[220px] transition-all hover:-translate-y-1 group border-none";
+        card.className = "bg-surface-container-lowest p-8 rounded-[1.5rem] editorial-shadow flex flex-col justify-between min-h-[220px] transition-all hover:-translate-y-1 group border-none relative";
         
         let starsHTML = '';
         for (let i = 1; i <= 5; i++) {
@@ -191,6 +191,9 @@ function renderHabits(dateStr) {
         
         card.innerHTML = `
             <div>
+                <button onclick="editHabit('${habit.id}')" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-highest text-stone-400 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary/20 hover:text-primary active:scale-90">
+                    <span class="material-symbols-outlined text-lg">edit</span>
+                </button>
                 <div class="w-12 h-12 bg-surface-container-low rounded-xl flex items-center justify-center text-primary mb-6 transition-colors group-hover:bg-primary/20">
                     <span class="material-symbols-outlined text-3xl">${habit.icon}</span>
                 </div>
@@ -403,6 +406,32 @@ window.switchTab = function(tab) {
     }
 }
 
+// ---- Edit Habit ----
+let editingHabitId = null;
+
+window.editHabit = function(habitId) {
+    const habit = appData.find(h => h.id === habitId);
+    if (!habit) return;
+    
+    editingHabitId = habitId;
+    
+    document.getElementById('habit-name').value = habit.name;
+    document.getElementById('habit-desc').value = habit.description;
+    
+    iconSelectorBtns.forEach(btn => {
+        btn.className = "icon-btn w-12 h-12 rounded-xl bg-surface-container-high text-stone-500 flex items-center justify-center border-none transition-colors";
+        if (btn.dataset.icon === habit.icon) {
+            btn.className = "icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors";
+            iconInput.value = habit.icon;
+        }
+    });
+    
+    document.getElementById('modal-title').textContent = 'Edit Ritual';
+    document.querySelector('#new-habit-form button[type="submit"]').textContent = 'Save Changes';
+    
+    openModal();
+}
+
 // ---- Modal Controls ----
 function openModal() {
     modal.classList.remove('hidden');
@@ -430,6 +459,10 @@ function closeModalAction() {
         });
         iconSelectorBtns[0].className = "icon-btn w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center border-none transition-colors";
         iconInput.value = iconSelectorBtns[0].dataset.icon;
+        // Reset editing state
+        editingHabitId = null;
+        document.getElementById('modal-title').textContent = 'New Ritual';
+        document.querySelector('#new-habit-form button[type="submit"]').textContent = 'Plant Ritual';
     }, 300);
 }
 
@@ -458,16 +491,25 @@ formNewHabit.addEventListener('submit', (e) => {
     const desc = document.getElementById('habit-desc').value || '';
     const icon = iconInput.value;
     
-    const newHabit = {
-        id: Date.now().toString(),
-        name,
-        description: desc,
-        icon,
-        createdAt: new Date().toISOString(),
-        history: {}
-    };
+    if (editingHabitId) {
+        const habit = appData.find(h => h.id === editingHabitId);
+        if (habit) {
+            habit.name = name;
+            habit.description = desc;
+            habit.icon = icon;
+        }
+    } else {
+        const newHabit = {
+            id: Date.now().toString(),
+            name,
+            description: desc,
+            icon,
+            createdAt: new Date().toISOString(),
+            history: {}
+        };
+        appData.push(newHabit);
+    }
     
-    appData.push(newHabit);
     saveData();
     updateUI();
     closeModalAction();
